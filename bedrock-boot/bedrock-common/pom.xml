@@ -9,7 +9,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <packaging>jar</packaging>
-    <artifactId>one-piece-common</artifactId>
+    <artifactId>bedrock-common</artifactId>
 
 
 </project>

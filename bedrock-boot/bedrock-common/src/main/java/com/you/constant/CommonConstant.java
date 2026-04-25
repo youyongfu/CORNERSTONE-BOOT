@@ -8,6 +8,6 @@ package com.you.constant;
  */
 public class CommonConstant {
 
-    public final static String SAVE_OPERATE = "save";         //保存
+    public final static String SAVE_OPERATE = "save";             //保存
     public final static String UPDATE_OPERATE = "update";         //更新
 }
