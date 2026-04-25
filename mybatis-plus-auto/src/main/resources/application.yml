@@ -5,7 +5,7 @@ spring:
   datasource:
     druid:
         driver-class-name: com.mysql.jdbc.Driver
-        url: jdbc:mysql://127.0.0.1:3307/one-piece
+        url: jdbc:mysql://127.0.0.1:3306/CORNERSTONE_STORE
         username: root
         password: root
 
