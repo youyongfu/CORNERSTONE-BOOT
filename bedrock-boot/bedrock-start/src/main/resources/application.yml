@@ -5,7 +5,7 @@ spring:
   datasource:
     druid:
         driver-class-name: com.mysql.jdbc.Driver
-        url: jdbc:mysql://129.204.44.193:3306/CORNERSTONE_STORE?characterEncoding=UTF-8
+        url: jdbc:mysql://127.0.0.1:3307/CORNERSTONE_STORE?characterEncoding=UTF-8
         username: root
         password: root
 
@@ -37,7 +37,7 @@ spring:
         tomcat:
           connection-properties: useSSL=false;serverTimezone=UTC;characterEncoding=utf8
   redis:
-    host: 129.204.44.193
+    host: 127.0.0.1
     port: 6379
     password: root
     jedis:
@@ -62,9 +62,9 @@ jwt:
 
 # SSH通道连接服务器配置信息
 ssh:
-  user: root                  # 服务器登录名
-  password: Yyfyp123++        # 登陆密码
-  host: 58.67.222.15          # 服务器公网IP
+  user: ubuntu                # 服务器登录名
+  password: yyfsr0919.        # 登陆密码
+  host: 129.204.44.193        # 服务器公网IP
   port: 22                    # 跳板机ssh开放的接口
   remote_host: localhost      # 要访问的mysql所在的host
   mysql_remote_port: 3306     # 服务器上数据库端口号
