@@ -21,6 +21,7 @@ import com.you.service.SysUploadFileService;
 import com.you.service.SysUserService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -41,13 +42,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Resource
     private SysUserMapper sysUserMapper;
     @Resource
-    private BCryptPasswordEncoder bCryptPasswordEncoder;
-    @Resource
     private SysRoleMapper sysRoleMapper;
     @Resource
     private AuthorityService authorityService;
     @Resource
     private SysUploadFileService uploadFileService;
+    @Resource
+    private PasswordEncoder passwordEncoder;
 
     /**
      * 根据用户名获取用户信息
@@ -91,13 +92,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public ResultBean updatePassword(PasswordDto passwordDto, Principal principal) {
         //比对旧密码
         SysUser sysUser = getByUsername(principal.getName());
-        boolean matches = bCryptPasswordEncoder.matches(passwordDto.getCurrentPass(),sysUser.getPassword());
+        boolean matches = passwordEncoder.matches(passwordDto.getCurrentPass(),sysUser.getPassword());
         if(!matches){
             return ResultBean.fail("旧密码不正确");
         }
 
         //更新密码
-        sysUser.setPassword(bCryptPasswordEncoder.encode(passwordDto.getPassword()));
+        sysUser.setPassword(passwordEncoder.encode(passwordDto.getPassword()));
         sysUser.setUpdatedTime(new Date());
         updateById(sysUser);
         return ResultBean.success("密码修改成功");
@@ -111,7 +112,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public ResultBean rePass(String userId) {
         SysUser sysUser = getById(userId);
-        sysUser.setPassword(bCryptPasswordEncoder.encode(UserConstant.DEFULT_PASSWORD));
+        sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
         sysUser.setUpdatedTime(new Date());
         updateById(sysUser);
         return ResultBean.success();
@@ -180,7 +181,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         String userId = UUID.randomUUID().toString().replaceAll("-","");
         sysUser.setId(userId);
         sysUser.setCreatedTime(new Date());
-        sysUser.setPassword(bCryptPasswordEncoder.encode(UserConstant.DEFULT_PASSWORD));
+        sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
         save(sysUser);
         return ResultBean.success(sysUser);
     }

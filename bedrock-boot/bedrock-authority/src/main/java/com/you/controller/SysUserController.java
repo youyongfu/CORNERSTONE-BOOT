@@ -4,9 +4,9 @@ import com.you.common.ResultBean;
 import com.you.dto.PasswordDto;
 import com.you.entity.SysUser;
 import com.you.service.SysUserService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +22,7 @@ import java.security.Principal;
  * @version 1.0
  * @date 2023/2/3
  */
-@Api(tags = "用户控制层")
+@Tag(name = "用户控制层")
 @RestController
 @RequestMapping("/sys/user")
 public class SysUserController extends BaseController{
@@ -34,7 +34,7 @@ public class SysUserController extends BaseController{
      * 获取用户信息
      * @return
      */
-    @ApiOperation("获取用户信息")
+    @Operation(description = "获取用户信息")
     @GetMapping("/userInfo")
     public ResultBean userInfo(Principal principal){
         return sysUserService.userInfo(principal);
@@ -44,7 +44,7 @@ public class SysUserController extends BaseController{
      * 修改密码
      * @return
      */
-    @ApiOperation("修改密码")
+    @Operation(description = "修改密码")
     @PostMapping("/updatePassword")
     public ResultBean updatePassword(@Validated @RequestBody PasswordDto passwordDto,Principal principal){
         return sysUserService.updatePassword(passwordDto,principal);
@@ -54,7 +54,7 @@ public class SysUserController extends BaseController{
      * 重置密码
      * @return
      */
-    @ApiOperation("重置密码")
+    @Operation(description = "重置密码")
     @PostMapping("/repass")
     public ResultBean repass(String id){
         return sysUserService.rePass(id);
@@ -63,7 +63,7 @@ public class SysUserController extends BaseController{
     /**
      * 上传头像
      */
-    @ApiOperation("上传头像")
+    @Operation(description = "上传头像")
     @PostMapping("/uploadAvatar")
     @PreAuthorize("hasAuthority('sys:user:upload')")
     public ResultBean uploadAvatar(MultipartFile file, Principal principal,String type) {
@@ -74,12 +74,12 @@ public class SysUserController extends BaseController{
      * 分页获取用户列表
      * @return
      */
-    @ApiOperation("分页获取用户列表")
+    @Operation(description = "分页获取用户列表")
     @GetMapping("/listPage")
     @PreAuthorize("hasAuthority('sys:user:list')")   //查看权限
-    public ResultBean listPage(@ApiParam("关键字") @RequestParam String keyword,
-                               @ApiParam("页数") @RequestParam Integer current,
-                               @ApiParam("条数") @RequestParam Integer size){
+    public ResultBean listPage(@Parameter(name ="关键字") @RequestParam String keyword,
+                               @Parameter(name ="页数") @RequestParam Integer current,
+                               @Parameter(name ="条数") @RequestParam Integer size){
         return sysUserService.listPage(keyword,current,size);
     }
 
@@ -88,7 +88,7 @@ public class SysUserController extends BaseController{
      * @param sysUser
      * @return
      */
-    @ApiOperation("添加用户")
+    @Operation(description = "添加用户")
     @PostMapping("/save")
     @PreAuthorize("hasAuthority('sys:user:save')")      //提交权限
     public ResultBean save(@Validated @RequestBody SysUser sysUser) {
@@ -100,7 +100,7 @@ public class SysUserController extends BaseController{
      * @param id
      * @return
      */
-    @ApiOperation("根据id获取用户信息")
+    @Operation(description = "根据id获取用户信息")
     @GetMapping("/info/{id}")
     @PreAuthorize("hasAuthority('sys:user:list')")
     public ResultBean info(@PathVariable(name = "id") String id) {
@@ -112,7 +112,7 @@ public class SysUserController extends BaseController{
      * @param sysUser
      * @return
      */
-    @ApiOperation("更新用户")
+    @Operation(description = "更新用户")
     @PostMapping("/update")
     @PreAuthorize("hasAuthority('sys:user:update')")      //更新权限
     public ResultBean update(@Validated @RequestBody SysUser sysUser) {
@@ -124,11 +124,11 @@ public class SysUserController extends BaseController{
      * @param ids
      * @return
      */
-    @ApiOperation("根据id删除用户")
+    @Operation(description = "根据id删除用户")
     @Transactional
     @PostMapping("/delete")
     @PreAuthorize("hasAuthority('sys:user:delete')")
-    public ResultBean delete(@ApiParam("用户id") @RequestBody String[] ids) {
+    public ResultBean delete(@Parameter(name ="用户id") @RequestBody String[] ids) {
         return sysUserService.delete(ids);
     }
 
@@ -137,11 +137,11 @@ public class SysUserController extends BaseController{
      * @param id
      * @return
      */
-    @ApiOperation("分配角色")
+    @Operation(description = "分配角色")
     @Transactional
     @PostMapping("/role/{id}")
     @PreAuthorize("hasAuthority('sys:user:role')")
-    public ResultBean role(@ApiParam("用户id") @PathVariable(name = "id") String id, @ApiParam("角色id") @RequestBody String[] roleIds) {
+    public ResultBean role(@Parameter(name ="用户id") @PathVariable(name = "id") String id, @Parameter(name ="角色id") @RequestBody String[] roleIds) {
         return sysUserService.role(id,roleIds);
     }
 

@@ -25,12 +25,6 @@
         </dependency>
         <dependency>
             <groupId>com.you</groupId>
-            <artifactId>bedrock-data</artifactId>
-            <version>1.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.you</groupId>
             <artifactId>bedrock-authority</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>

@@ -4,8 +4,8 @@ import cn.hutool.core.map.MapUtil;
 import com.google.code.kaptcha.Producer;
 import com.you.common.ResultBean;
 import com.you.constant.RedisConstant;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import sun.misc.BASE64Encoder;
@@ -24,7 +24,7 @@ import java.util.UUID;
  * @date 2023/2/3
  */
 
-@Api(tags = "权限控制层")
+@Tag(name = "权限控制层")
 @RestController
 public class AuthController extends BaseController{
 
@@ -35,7 +35,7 @@ public class AuthController extends BaseController{
      * 获取验证码信息
      * @return
      */
-    @ApiOperation("获取验证码信息")
+    @Operation(description = "获取验证码信息")
     @GetMapping("/captcha")
     public ResultBean captcha() throws IOException {
 

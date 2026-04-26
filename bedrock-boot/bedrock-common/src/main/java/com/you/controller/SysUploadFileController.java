@@ -4,8 +4,8 @@ import com.you.common.ResultBean;
 import com.you.entity.SysUploadFile;
 import com.you.service.SysUploadFileRecordService;
 import com.you.service.SysUploadFileService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +21,7 @@ import javax.validation.Valid;
  * @version 1.0
  * @date 2023/2/24
  */
-@Api(tags = "上传文件控制层")
+@Tag(name = "上传文件控制层")
 @Valid
 @RestController
 @RequestMapping("/file")
@@ -35,7 +35,7 @@ public class SysUploadFileController {
     /**
      * 上传文件
      */
-    @ApiOperation("上传文件")
+    @Operation(description = "上传文件")
     @PostMapping("/uploadFile")
     @PreAuthorize("hasAuthority('sys:user:upload')")
     public ResultBean uploadFile(MultipartFile file,String type) {
@@ -45,7 +45,7 @@ public class SysUploadFileController {
     /**
      * 上传文件并保存记录
      */
-    @ApiOperation("上传文件并保存记录")
+    @Operation(description = "上传文件并保存记录")
     @PostMapping("/uploadFileAndRecord")
     @PreAuthorize("hasAuthority('sys:user:upload')")
     public ResultBean uploadFileAndRecord(MultipartFile file,String type,String id) {

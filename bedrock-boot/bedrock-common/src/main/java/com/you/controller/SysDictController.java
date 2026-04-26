@@ -3,9 +3,9 @@ package com.you.controller;
 import com.you.common.ResultBean;
 import com.you.entity.SysDict;
 import com.you.service.SysDictService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +19,7 @@ import javax.annotation.Resource;
  * @version 1.0
  * @date 2023/2/3
  */
-@Api(tags = "数据字典控制层")
+@Tag(name = "数据字典控制层")
 @RestController
 @RequestMapping("/sys/dict")
 public class SysDictController {
@@ -31,12 +31,12 @@ public class SysDictController {
      * 分页获取一级数据字典列表
      * @return
      */
-    @ApiOperation("分页获取一级数据字典列表")
+    @Operation(description = "分页获取一级数据字典列表")
     @GetMapping("/listPage")
     @PreAuthorize("hasAuthority('sys:dict:list')")   //查看权限
-    public ResultBean listPage(@ApiParam("关键字") @RequestParam String keyword,
-                               @ApiParam("页数") @RequestParam Integer current,
-                               @ApiParam("条数") @RequestParam Integer size){
+    public ResultBean listPage(@Parameter(name = "关键字") @RequestParam String keyword,
+                               @Parameter(name = "页数") @RequestParam Integer current,
+                               @Parameter(name = "条数") @RequestParam Integer size){
         return ResultBean.success(sysDictService.listPage(keyword,current,size));
     }
 
@@ -44,10 +44,10 @@ public class SysDictController {
      * 获取子数据字典列表
      * @return
      */
-    @ApiOperation("获取子数据字典列表")
+    @Operation(description = "获取子数据字典列表")
     @GetMapping("/getChildrenList/{id}")
     @PreAuthorize("hasAuthority('sys:dict:list')")   //查看权限
-    public ResultBean getChildrenList(@ApiParam("父数据字典id") @PathVariable(name = "id") String id){
+    public ResultBean getChildrenList(@Parameter(name = "父数据字典id") @PathVariable(name = "id") String id){
         return ResultBean.success(sysDictService.getChildrenList(id));
     }
 
@@ -55,7 +55,7 @@ public class SysDictController {
      * 获取数据字典列表
      * @return
      */
-    @ApiOperation("获取数据字典列表")
+    @Operation(description = "获取数据字典列表")
     @GetMapping("/tree")
     @PreAuthorize("hasAuthority('sys:dict:list')")   //查看权限
     public ResultBean list(){
@@ -67,7 +67,7 @@ public class SysDictController {
      * @param sysDict
      * @return
      */
-    @ApiOperation("新增数据字典")
+    @Operation(description = "新增数据字典")
     @PostMapping("/save")
     @PreAuthorize("hasAuthority('sys:dict:save')")      //提交权限
     public ResultBean save(@Validated @RequestBody SysDict sysDict) {
@@ -79,7 +79,7 @@ public class SysDictController {
      * @param id
      * @return
      */
-    @ApiOperation("根据id获取数据字典")
+    @Operation(description = "根据id获取数据字典")
     @GetMapping("/info/{id}")
     @PreAuthorize("hasAuthority('sys:dict:list')")
     public ResultBean info(@PathVariable(name = "id") String id) {
@@ -91,7 +91,7 @@ public class SysDictController {
      * @param sysDict
      * @return
      */
-    @ApiOperation("更新数据字典")
+    @Operation(description = "更新数据字典")
     @PostMapping("/update")
     @PreAuthorize("hasAuthority('sys:dict:update')")      //更新权限
     public ResultBean update(@Validated @RequestBody SysDict sysDict) {
@@ -103,7 +103,7 @@ public class SysDictController {
      * @param id
      * @return
      */
-    @ApiOperation("根据id删除数据字典")
+    @Operation(description = "根据id删除数据字典")
     @Transactional
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasAuthority('sys:dict:delete')")
@@ -116,9 +116,9 @@ public class SysDictController {
      * @param code
      * @return
      */
-    @ApiOperation("根据编码获取数据字典")
+    @Operation(description = "根据编码获取数据字典")
     @GetMapping("/getListByCode")
-    public ResultBean getListByCode(@ApiParam("字典编码") @RequestParam String code) {
+    public ResultBean getListByCode(@Parameter(name = "字典编码") @RequestParam String code) {
         return sysDictService.getListByCode(code);
     }
 }

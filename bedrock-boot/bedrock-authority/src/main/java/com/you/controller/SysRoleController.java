@@ -3,9 +3,9 @@ package com.you.controller;
 import com.you.common.ResultBean;
 import com.you.entity.SysRole;
 import com.you.service.SysRoleService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +19,7 @@ import javax.annotation.Resource;
  * @version 1.0
  * @date 2023/2/3
  */
-@Api(tags = "角色控制层")
+@Tag(name = "角色控制层")
 @RestController
 @RequestMapping("/sys/role")
 public class SysRoleController extends BaseController{
@@ -31,12 +31,12 @@ public class SysRoleController extends BaseController{
      * 分页获取角色列表
      * @return
      */
-    @ApiOperation("分页获取角色列表")
+    @Operation(description = "分页获取角色列表")
     @GetMapping("/listPage")
     @PreAuthorize("hasAuthority('sys:role:list')")   //查看权限
-    public ResultBean listPage(@ApiParam("关键字") @RequestParam String keyword,
-                               @ApiParam("页数") @RequestParam Integer current,
-                               @ApiParam("条数") @RequestParam Integer size){
+    public ResultBean listPage(@Parameter(name = "关键字") @RequestParam String keyword,
+                               @Parameter(name = "页数") @RequestParam Integer current,
+                               @Parameter(name = "条数") @RequestParam Integer size){
         return sysRoleService.listPage(keyword,current,size);
     }
 
@@ -44,7 +44,7 @@ public class SysRoleController extends BaseController{
      * 获取角色列表
      * @return
      */
-    @ApiOperation("获取角色列表")
+    @Operation(description = "获取角色列表")
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('sys:role:list')")   //查看权限
     public ResultBean list(){
@@ -56,7 +56,7 @@ public class SysRoleController extends BaseController{
      * @param sysRole
      * @return
      */
-    @ApiOperation("添加角色")
+    @Operation(description = "添加角色")
     @PostMapping("/save")
     @PreAuthorize("hasAuthority('sys:role:save')")      //提交权限
     public ResultBean save(@Validated @RequestBody SysRole sysRole) {
@@ -68,7 +68,7 @@ public class SysRoleController extends BaseController{
      * @param id
      * @return
      */
-    @ApiOperation("根据id获取角色")
+    @Operation(description = "根据id获取角色")
     @GetMapping("/info/{id}")
     @PreAuthorize("hasAuthority('sys:role:list')")
     public ResultBean info(@PathVariable(name = "id") String id) {
@@ -80,7 +80,7 @@ public class SysRoleController extends BaseController{
      * @param sysRole
      * @return
      */
-    @ApiOperation("更新角色")
+    @Operation(description = "更新角色")
     @PostMapping("/update")
     @PreAuthorize("hasAuthority('sys:role:update')")      //更新权限
     public ResultBean update(@Validated @RequestBody SysRole sysRole) {
@@ -92,7 +92,7 @@ public class SysRoleController extends BaseController{
      * @param ids
      * @return
      */
-    @ApiOperation("根据id删除角色")
+    @Operation(description = "根据id删除角色")
     @Transactional
     @PostMapping("/delete")
     @PreAuthorize("hasAuthority('sys:role:delete')")
@@ -105,11 +105,11 @@ public class SysRoleController extends BaseController{
      * @param id
      * @return
      */
-    @ApiOperation("分配权限")
+    @Operation(description = "分配权限")
     @Transactional
     @PostMapping("/perm/{id}")
     @PreAuthorize("hasAuthority('sys:role:perm')")
-    public ResultBean perm(@PathVariable(name = "id") String id, @ApiParam("菜单id") @RequestBody String[] menuIds) {
+    public ResultBean perm(@PathVariable(name = "id") String id, @Parameter(name = "菜单id") @RequestBody String[] menuIds) {
         return sysRoleService.perm(id,menuIds);
     }
 }
