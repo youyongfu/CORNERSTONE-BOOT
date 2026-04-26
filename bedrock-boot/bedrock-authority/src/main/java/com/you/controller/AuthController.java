@@ -8,13 +8,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import sun.misc.BASE64Encoder;
 
 import javax.annotation.Resource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.UUID;
 
 /**
@@ -48,9 +48,8 @@ public class AuthController extends BaseController{
         ImageIO.write(bufferedImage,"jpg",byteArrayOutputStream);
 
         //将图片转为Base64格式
-        BASE64Encoder base64Encoder = new BASE64Encoder();
         String str = "data:image/jpeg;base64,";
-        String base64Img = str + base64Encoder.encode(byteArrayOutputStream.toByteArray());
+        String base64Img = str + Base64.getEncoder().encodeToString((byteArrayOutputStream.toByteArray()));
 
         //将验证码存储到Redis
         redisUtils.hset(RedisConstant.CAPTCHA_KEY,key,code,120);
