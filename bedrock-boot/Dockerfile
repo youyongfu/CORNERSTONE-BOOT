@@ -8,10 +8,10 @@ ENV TZ=Asia/Shanghai
 VOLUME /tmp
 
 # 将用 Maven 打包好的 jar 包复制到镜像中，并重命名为 bedrock.jar
-ADD target/*.jar bedrock.jar
+COPY app.jar /bedrock.jar
 
 # 暴露你的 Spring Boot 应用端口
 EXPOSE 8082
 
 # 容器启动时运行的命令
-ENTRYPOINT ["java","-Xmx128m","-Djava.security.egd=file:/dev/./urandom","-jar","/app.jar"]
+ENTRYPOINT ["java","-Xmx256m","-Djava.security.egd=file:/dev/./urandom","-jar","/bedrock.jar"]
