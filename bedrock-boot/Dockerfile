@@ -1,0 +1,17 @@
+# 使用轻量级的 JDK 基础镜像
+FROM openjdk:8-jdk-alpine
+
+# 设置时区
+ENV TZ=Asia/Shanghai
+
+# 创建一个临时目录
+VOLUME /tmp
+
+# 将用 Maven 打包好的 jar 包复制到镜像中，并重命名为 bedrock.jar
+ADD target/*.jar bedrock.jar
+
+# 暴露你的 Spring Boot 应用端口
+EXPOSE 8089
+
+# 容器启动时运行的命令
+ENTRYPOINT ["java","-Xmx128m","-Djava.security.egd=file:/dev/./urandom","-jar","/app.jar"]

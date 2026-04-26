@@ -11,7 +11,6 @@
     <modules>
         <module>bedrock-common</module>
         <module>bedrock-authority</module>
-        <module>bedrock-data</module>
         <module>bedrock-start</module>
     </modules>
 
