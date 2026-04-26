@@ -11,7 +11,7 @@ VOLUME /tmp
 ADD target/*.jar bedrock.jar
 
 # 暴露你的 Spring Boot 应用端口
-EXPOSE 8089
+EXPOSE 8082
 
 # 容器启动时运行的命令
 ENTRYPOINT ["java","-Xmx128m","-Djava.security.egd=file:/dev/./urandom","-jar","/app.jar"]
