@@ -63,7 +63,7 @@ jwt:
 # SSH通道连接服务器配置信息
 ssh:
   user: ubuntu                # 服务器登录名
-  password: yyfsr0919.        # 登陆密码
+  password: yyfsr1020.        # 登陆密码
   host: 129.204.44.193        # 服务器公网IP
   port: 22                    # 跳板机ssh开放的接口
   remote_host: localhost      # 要访问的mysql所在的host
