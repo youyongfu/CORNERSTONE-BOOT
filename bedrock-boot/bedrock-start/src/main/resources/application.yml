@@ -7,7 +7,7 @@ spring:
         driver-class-name: com.mysql.jdbc.Driver
         url: jdbc:mysql://127.0.0.1:3307/CORNERSTONE_STORE?characterEncoding=UTF-8
         username: root
-        password: root
+        password: 123456
 
         # 配置初始化大小、最小、最大  注意 如果这里这三个配置大于数据库最大限制,会抛出异常
         initial-size: 5
