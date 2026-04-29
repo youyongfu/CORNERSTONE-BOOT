@@ -12,10 +12,10 @@
     <artifactId>bedrock-start</artifactId>
 
     <dependencies>
+        <!--导入web项目场景启动器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-tomcat</artifactId>
-            <scope>provided</scope>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
             <groupId>com.you</groupId>
