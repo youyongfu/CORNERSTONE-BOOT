@@ -1,15 +1,17 @@
 # 使用轻量级的 JDK 基础镜像
 FROM openjdk:8-jdk-alpine
 
-# 更新软件源并安装字体和 fontconfig
-RUN apt-get update && apt-get install -y \
+# 安装 fontconfig 和基础字体（Debian/Ubuntu 系）
+RUN apt-get update && apt-get install -y --no-install-recommends \
     fontconfig \
     fonts-dejavu-core \
-    fonts-dejavu-extra \
-    ttf-dejavu \
-    ttf-freefont \
-    --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
+
+# 可选：如需中文验证码，安装中文字体（如文泉驿微米黑）
+RUN apt-get install -y fonts-wqy-microhei
+
+# 设置 JVM 参数：开启 Headless 模式
+ENV JAVA_OPTS="-Djava.awt.headless=true"
 
 # 设置时区
 ENV TZ=Asia/Shanghai
