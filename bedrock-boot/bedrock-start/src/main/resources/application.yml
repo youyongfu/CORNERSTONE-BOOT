@@ -37,7 +37,7 @@ spring:
         tomcat:
           connection-properties: useSSL=false;serverTimezone=UTC;characterEncoding=utf8
   redis:
-    host: 127.0.0.1
+    host: 129.204.44.193
     port: 6379
     password: 123456
     jedis:
