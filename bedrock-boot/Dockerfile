@@ -1,13 +1,15 @@
 # 使用轻量级的 JDK 基础镜像
 FROM openjdk:8-jdk-alpine
 
-# 安装字体和必要工具
-RUN apt-get update && apt-get install -y \
+# 安装必要字体和中文字体支持（Alpine 用 apk）
+RUN apk add --no-cache \
     fontconfig \
-    fonts-dejavu-core \
     ttf-dejavu \
-    --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
+    ttf-freefont \
+    ttf-liberation
+
+# 可选：如果验证码需要中文，可以额外安装中文字体
+RUN apk add --no-cache ttf-wqy-zenhei
 
 # 设置时区
 ENV TZ=Asia/Shanghai
