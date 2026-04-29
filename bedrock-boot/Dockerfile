@@ -1,6 +1,14 @@
 # 使用轻量级的 JDK 基础镜像
 FROM openjdk:8-jdk-alpine
 
+# 安装字体和必要工具
+RUN apt-get update && apt-get install -y \
+    fontconfig \
+    fonts-dejavu-core \
+    ttf-dejavu \
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # 设置时区
 ENV TZ=Asia/Shanghai
 
