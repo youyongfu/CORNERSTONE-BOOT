@@ -18,8 +18,13 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan("com.you.mapper")
 public class MybatisPlusConfig {
 
+    /**
+     * 配置 MyBatis-Plus 拦截器
+     * @return
+     */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
+        // 创建 MyBatis-Plus 拦截器
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         // 分页插件
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
@@ -28,8 +33,13 @@ public class MybatisPlusConfig {
         return interceptor;
     }
 
+    /**
+     * 自定义 MyBatis 配置
+     * @return
+     */
     @Bean
     public ConfigurationCustomizer configurationCustomizer() {
+        // 设置是否使用已弃用的执行器
         return configuration -> configuration.setUseDeprecatedExecutor(false);
     }
 }
