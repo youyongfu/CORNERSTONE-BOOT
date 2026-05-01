@@ -11,9 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 安装中文字体
 RUN apt-get install -y --no-install-recommends fonts-wqy-microhei && rm -rf /var/lib/apt/lists/*
 
-# 设置 JVM 参数：开启 Headless 模式
-ENV JAVA_OPTS="-Djava.awt.headless=true"
-
 # 设置时区
 ENV TZ=Asia/Shanghai
 
@@ -27,4 +24,6 @@ COPY app.jar /bedrock.jar
 EXPOSE 8082
 
 # 启动命令（确保 JAVA_OPTS 生效）
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Xmx256m -Djava.security.egd=file:/dev/./urandom -jar /bedrock.jar"]
+ENTRYPOINT ["java", "-Xmx256m", "-Djava.security.egd=file:/dev/./urandom", "-Djava.awt.headless=true", "-Dserver.address=0.0.0.0", "-jar", "/bedrock.jar"]
+
+
