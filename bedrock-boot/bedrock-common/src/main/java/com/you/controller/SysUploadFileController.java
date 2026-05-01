@@ -15,12 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 
-/**
- * 上传文件控制层
- * @author yyf
- * @version 1.0
- * @date 2023/2/24
- */
 @Tag(name = "上传文件控制层")
 @Valid
 @RestController
@@ -32,9 +26,6 @@ public class SysUploadFileController {
     @Resource
     private SysUploadFileRecordService uploadFileRecordService;
 
-    /**
-     * 上传文件
-     */
     @Operation(description = "上传文件")
     @PostMapping("/uploadFile")
     @PreAuthorize("hasAuthority('sys:user:upload')")
@@ -42,15 +33,13 @@ public class SysUploadFileController {
         return ResultBean.success(uploadFileService.uploadFile(file,type,true));
     }
 
-    /**
-     * 上传文件并保存记录
-     */
     @Operation(description = "上传文件并保存记录")
     @PostMapping("/uploadFileAndRecord")
     @PreAuthorize("hasAuthority('sys:user:upload')")
     public ResultBean uploadFileAndRecord(MultipartFile file,String type,String id) {
         //上传文件
         SysUploadFile sysUploadFile = uploadFileService.uploadFile(file, type,true);
+
         //保存文件记录
         uploadFileRecordService.saveFileRecord(type,sysUploadFile.getId(),id);
         return ResultBean.success();

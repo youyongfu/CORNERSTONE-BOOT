@@ -21,24 +21,24 @@ public class SysDict extends BaseEntity {
 
     private String id;
 
-    //父字典id
+    // 父字典id
     private String parentId;
 
-    //称
+    // 每次
     private String name;
 
-    //编码
+    // 编码
     private String code;
 
-    //值
+    // 值
     @TableField(value = "value")
     private String value;
 
-    //子导航
+    // 子字典
     @TableField(exist = false)    //表示当前属性不是数据库的字段
     private List<SysDict> children = new ArrayList<>();
 
-    //是否包含子节点
+    // 是否包含子节点
     @TableField(exist = false)    //表示当前属性不是数据库的字段
     private Boolean hasChildren;
 

@@ -53,16 +53,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("用户名或密码不正确");
         }
 
-        // 获取用户状态数据字典
-        ResultBean userStatuRb = sysDictService.getListByCode("USER_STATU");
-        List<SysDict> sysDictList = (List<SysDict>) userStatuRb.getData();
-
         // 获取禁用数据字典值
-        String disabledState = sysDictList.stream()
-                .filter(item -> "禁用".equals(item.getName()))
-                .map(item -> String.valueOf(item.getValue()))
-                .findFirst()
-                .orElse("");
+        String disabledState = "";
+        SysDict sysDict = sysDictService.getSysDictByCodeAndChildName(UserConstant.USER_STATU_CODE, UserConstant.DISABLED_NAME);
+        if (sysDict != null) {
+            disabledState = sysDict.getValue();
+        }
 
         // 检查用户是否被禁用
         if(disabledState.equals(sysUser.getStatu())){

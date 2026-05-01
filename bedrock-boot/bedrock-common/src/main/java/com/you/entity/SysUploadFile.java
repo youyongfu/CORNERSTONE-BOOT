@@ -17,15 +17,15 @@ public class SysUploadFile implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    //id
+    // id
     private String id;
 
-    //文件名
+    // 文件名
     private String name;
 
-    //文件地址
+    // 文件地址
     private String url;
 
-    //文件夹地址
+    // 文件夹地址
     private String foldName;
 }

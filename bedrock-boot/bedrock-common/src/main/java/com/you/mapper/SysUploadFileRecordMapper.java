@@ -5,7 +5,7 @@ import com.you.entity.SysUploadFileRecord;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 上传文件记录Mapper接口
+ * 上传文件记录 Mapper 接口
  * @author yyf
  * @version 1.0
  * @date 2023/2/9

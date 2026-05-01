@@ -34,10 +34,10 @@ public class SysUploadFileServiceImpl extends ServiceImpl<SysUploadFileMapper, S
     @Override
     public SysUploadFile uploadFile(MultipartFile file,String type,Boolean preview) {
 
-        //上传文件
+        // 上传文件
         SysUploadFile sysUploadFile = ossUtils.upload(type, file);
 
-        //保存文件信息
+        // 保存文件信息
         String id = UUID.randomUUID().toString().replaceAll("-","");
         sysUploadFile.setId(id);
         sysUploadFile.setName(file.getOriginalFilename());

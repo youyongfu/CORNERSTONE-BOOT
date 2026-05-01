@@ -29,5 +29,5 @@ public interface SysDictService extends IService<SysDict> {
 
     ResultBean getListByCode(String code);
 
-
+    SysDict getSysDictByCodeAndChildName(String code, String childName);
 }

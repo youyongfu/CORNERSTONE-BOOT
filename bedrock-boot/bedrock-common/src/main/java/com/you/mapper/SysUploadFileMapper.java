@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 上传文件Mapper接口
+ * 上传文件 Mapper 接口
  * @author yyf
  * @version 1.0
  * @date 2023/2/9
@@ -15,5 +15,6 @@ import java.util.List;
 @Mapper
 public interface SysUploadFileMapper extends BaseMapper<SysUploadFile> {
 
+    // 获取上传文件信息
     List<SysUploadFile> getFileInfo(String type, String ownerId);
 }

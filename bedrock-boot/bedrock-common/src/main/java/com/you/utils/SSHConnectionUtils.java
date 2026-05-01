@@ -19,20 +19,28 @@ public class SSHConnectionUtils {
 
     // 服务器登录名
     String user;
+
     // 登陆密码
     String password;
+
     //服务器公网IP
     String host;
+
     // 跳板机ssh开放的接口   默认端口 22
     int port;
-    // 要访问的mysql所在的host
+
+    // 要访问的 mysql 所在的 host
     String remote_host;
+
     // 服务器上数据库端口号
     int mysql_remote_port;
+
     // Mysql 本地的端口
     int mysql_local_port;
+
     // redis 本地的端口
     int redis_local_port;
+
     // 服务器上redis端口号
     int redis_remote_port;
 

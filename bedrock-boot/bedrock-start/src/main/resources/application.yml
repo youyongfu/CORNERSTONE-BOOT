@@ -86,3 +86,6 @@ swagger:
   email: 2465293546@qq.com
   version: 1.0
   description: API 描述
+
+user:
+  defaultPassword: "888888"      # 默认密码

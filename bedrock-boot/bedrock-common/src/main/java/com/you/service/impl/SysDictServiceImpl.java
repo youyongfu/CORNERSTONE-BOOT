@@ -39,27 +39,29 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
     @Override
     public Page<SysDict> listPage(String keyword,Integer current, Integer size) {
 
-        //获取一级数据字典列表
+        // 创建条件构造器，查询一级字典（parent_id = 0）
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("parent_id",0L);
         queryWrapper.orderByAsc("created_time");
 
-        //添加条件
         JSONObject jsonObject = JSONObject.parseObject(keyword);
         if(jsonObject.size() > 0){
             String name = jsonObject.getString("name");
+            // 按名称模糊查询
             queryWrapper.like(StrUtil.isNotBlank(name), "name", name);
         }
 
-        //分页插件
+        // 创建分页对象
         Page<SysDict> page= new Page(current,size);
 
-        //分页获取数据
+        // 执行分页查询
         Page<SysDict> pageData = sysDictMapper.selectPage(page, queryWrapper);
 
-        //判断是否存在子数据字典
+        // 判断每个一级字典是否有子字典
         pageData.getRecords().forEach(sysDict -> {
+            // 判断是否有子字典
             Boolean hasChildren = hasChildren(sysDict.getId());
+            // 设置是否有子节点的标志
             sysDict.setHasChildren(hasChildren);
         });
 
@@ -74,7 +76,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
     @Override
     public List<SysDict> getChildrenList(String id) {
 
-        //获取子数据字典
+        // 查询直接子字典
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("parent_id",id);
         queryWrapper.orderByAsc("created_time");
@@ -95,16 +97,18 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
     @Override
     public List<SysDict> treeList() {
 
+        // 获取所有字典数据
         List<SysDict> allList = list();
-        //根节点
+
+        // 找出所有根节点（parent_id = "0"）
         List<SysDict> root = new ArrayList<SysDict>();
         for (SysDict nav : allList) {
-            if (nav.getParentId().equals("0")){     //父节点是0的，为根节点。
+            if (nav.getParentId().equals("0")){
                 root.add(nav);
             }
         }
 
-        //为根菜单设置子菜单，getClild是递归调用的
+        // 为每个根节点递归设置子节点
         for (SysDict nav : root) {
             List<SysDict> childList = getChild(nav.getId(), allList);
             nav.setChildren(childList);//给根节点设置子节点
@@ -120,7 +124,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
      * @return 每个根节点下，所有子菜单列表
      */
     public List<SysDict> getChild(String id,List<SysDict> allList){
-        //子菜单
+        // 找出直接子节点
         List<SysDict> childList = new ArrayList<SysDict>();
         for (SysDict nav : allList) {
             // 遍历所有节点，将所有菜单的父id与传过来的根节点的id比较
@@ -128,11 +132,11 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
                 childList.add(nav);
             }
         }
-        //递归
+        // 递归为每个子节点查找其子节点
         for (SysDict nav : childList) {
             nav.setChildren(getChild(nav.getId(), allList));
         }
-        //如果节点下没有子节点，返回一个空List（递归退出）
+        // 如果没有子节点，返回空列表（递归终止条件）
         if (childList.size() == 0 ){
             return new ArrayList<SysDict>();
         }
@@ -146,13 +150,19 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
      */
     @Override
     public ResultBean saveDict(SysDict sysDict) {
+        // 生成唯一ID
         String id = UUID.randomUUID().toString().replaceAll("-","");
         sysDict.setId(id);
-        //未选择上级菜单，则默认为添加目录
+
+        // 未选择上级字典，则默认为根字典（parent_id = "0"）
         if(StringUtil.isNullOrEmpty(sysDict.getParentId())){
             sysDict.setParentId("0");
         }
+
+        // 设置创建时间
         sysDict.setCreatedTime(new Date());
+
+        // 保存数据字典
         save(sysDict);
         return ResultBean.success(sysDict);
     }
@@ -164,12 +174,15 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
      */
     @Override
     public ResultBean updateDict(SysDict sysDict) {
-        //更新操作
-        //未选择上级菜单，则默认为添加目录
+        // 未选择上级字典，则默认为根字典
         if(StringUtil.isNullOrEmpty(sysDict.getParentId())){
             sysDict.setParentId("0");
         }
+
+        // 设置更新时间
         sysDict.setUpdatedTime(new Date());
+
+        // 更新数据字典
         updateById(sysDict);
         return ResultBean.success(sysDict);
     }
@@ -181,13 +194,14 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
      */
     @Override
     public ResultBean delete(String id) {
-        //判断该菜单是否存在子数据字典，存在无法删除
+
+        // 判断该菜单是否存在子数据字典，存在无法删除
         int count = count(new QueryWrapper<SysDict>().eq("parent_id", id));
         if (count > 0) {
             return ResultBean.fail("请先删除子数据字典");
         }
 
-        //删除数据字典
+        // 删除数据字典
         removeById(id);
 
         return ResultBean.success();
@@ -200,12 +214,13 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
      */
     @Override
     public ResultBean getListByCode(String code) {
-        //获取父字典
+        // 根据编码查询父字典
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("code",code);
         SysDict sysDictParent = sysDictMapper.selectOne(queryWrapper);
+
+        // 如果父字典存在，查询其所有子字典
         if(sysDictParent != null){
-            //获取子字典
             QueryWrapper query = new QueryWrapper();
             query.eq("parent_id",sysDictParent.getId());
             List<SysDict> sysDictList = sysDictMapper.selectList(query);
@@ -224,5 +239,31 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
         queryWrapper.eq("parent_id",id);
         Integer count = sysDictMapper.selectCount(queryWrapper);
         return count > 0;
+    }
+
+    /**
+     * 根据父字典code和子字典名称获取指定数据字典
+     * @param code
+     * @return
+     */
+    @Override
+    public SysDict getSysDictByCodeAndChildName(String code, String childName) {
+
+        SysDict sysDict =  new SysDict();
+
+        // 根据编码查询父字典
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("code",code);
+        SysDict sysDictParent = sysDictMapper.selectOne(queryWrapper);
+
+        // 如果父字典存在，查询指定名称子字典
+        if(sysDictParent != null){
+            QueryWrapper query = new QueryWrapper();
+            query.eq("parent_id",sysDictParent.getId());
+            query.eq("name",childName);
+            sysDict = sysDictMapper.selectOne(query);
+        }
+
+        return sysDict;
     }
 }

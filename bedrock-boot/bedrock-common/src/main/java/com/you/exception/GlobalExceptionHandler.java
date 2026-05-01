@@ -58,9 +58,6 @@ public class GlobalExceptionHandler {
     public ResultBean handler(RuntimeException e) {
         logger.error("运行时异常：----------------{}", e.getMessage());
         logger.error("运行时异常，堆栈如下：", e);
-    
-        // 方式2：直接输出到控制台（也能在 docker logs 看到）
-        e.printStackTrace();
         return ResultBean.fail(e.getMessage());
     }
 

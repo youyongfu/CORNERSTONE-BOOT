@@ -8,15 +8,14 @@ import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.you.common.ResultBean;
+import com.you.config.UserConfig;
 import com.you.constant.UserConstant;
 import com.you.dto.PasswordDto;
-import com.you.entity.SysRole;
-import com.you.entity.SysUploadFile;
-import com.you.entity.SysUser;
-import com.you.entity.SysUserRole;
+import com.you.entity.*;
 import com.you.mapper.SysRoleMapper;
 import com.you.mapper.SysUserMapper;
 import com.you.service.AuthorityService;
+import com.you.service.SysDictService;
 import com.you.service.SysUploadFileService;
 import com.you.service.SysUserService;
 import org.apache.commons.collections4.CollectionUtils;
@@ -48,6 +47,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private SysRoleMapper sysRoleMapper;
     @Resource
     private AuthorityService authorityService;
+    @Resource
+    private SysDictService sysDictService;
+    @Resource
+    private UserConfig userConfig;
 
     /**
      * 根据用户名获取用户信息
@@ -114,7 +117,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public ResultBean rePass(String userId) {
         SysUser sysUser = getById(userId);
         // 设置为默认密码
-        sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
+        sysUser.setPassword(passwordEncoder.encode(getDefaultPassword()));
         sysUser.setUpdatedTime(new Date());
         updateById(sysUser);
         return ResultBean.success();
@@ -190,7 +193,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         sysUser.setCreatedTime(new Date());
 
         // 设置初始密码
-        sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
+        sysUser.setPassword(passwordEncoder.encode(getDefaultPassword()));
 
         // 保存用户
         save(sysUser);
@@ -285,4 +288,28 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         return ResultBean.success(roleIds);
     }
 
+    /**
+     * 获取初始密码
+     * @return
+     */
+    private String getDefaultPassword() {
+        // 优先从数据字典获取
+        String dictPassword = "";
+        SysDict sysDict = sysDictService.getSysDictByCodeAndChildName(UserConstant.DEFAULT_PASSWORD_CODE, UserConstant.DEFAULT_PASSWORD_NAME);
+        if (sysDict != null) {
+            dictPassword = sysDict.getValue();
+        }
+        if (StringUtils.isNotBlank(dictPassword)) {
+            return dictPassword;
+        }
+
+        // 从配置文件获取
+        String configPassword = userConfig.getDefaultPassword();
+        if (StringUtils.isNotBlank(configPassword)) {
+            return configPassword;
+        }
+
+        // 使用常量兜底
+        return UserConstant.DEFAULT_PASSWORD;
+    }
 }

@@ -8,6 +8,7 @@ package com.you.constant;
  */
 public class RedisConstant {
 
-    public final static String CAPTCHA_KEY = "captcha";       //验证码key值
+    // 验证码 key 值
+    public final static String CAPTCHA_KEY = "captcha";
 
 }
