@@ -219,9 +219,22 @@
             <artifactId>swagger-bootstrap-ui</artifactId>
             <version>1.9.1</version>
         </dependency>
-    </dependencies>
 
-    <!-- 构建配置 -->
+        <!-- JUnit 单元测试框架依赖 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
+
+        <!-- Jasypt Spring Boot Starter 依赖：配置属性加密功能 -->
+        <dependency>
+            <groupId>com.github.ulisesbocchio</groupId>
+            <artifactId>jasypt-spring-boot-starter</artifactId>
+            <version>3.0.5</version>
+        </dependency>
+</dependencies>
+
+<!-- 构建配置 -->
     <build>
         <!-- 资源文件过滤和包含配置 -->
         <resources>

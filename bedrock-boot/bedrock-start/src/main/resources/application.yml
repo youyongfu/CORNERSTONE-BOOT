@@ -2,6 +2,16 @@
 server:
   port: 8082                                                                                    # 应用服务端口号
 
+# Jasypt 加密配置
+jasypt:
+  encryptor:
+    algorithm: PBEWithMD5AndTripleDES                                                           # 加密算法
+    password: ${JASYPT_PASSWORD}                                                                # 加密密码：从环境变量 JASYPT_PASSWORD 读取
+    string-output-type: base64                                                                  # 输出类型
+    iv-generator-classname: org.jasypt.iv.RandomIvGenerator                                     # IV生成器
+    key-obtention-iterations: 10000                                                             # 密钥获取迭代次数
+    pool-size: 2                                                                                # 加密池大小
+
 # Spring 核心配置
 spring:
   # 数据源配置
