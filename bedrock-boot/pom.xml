@@ -2,98 +2,123 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!-- POM 模型版本-->
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- 项目组织 -->
     <groupId>com.you</groupId>
+    <!-- 项目构件标识符 -->
     <artifactId>bedrock-boot</artifactId>
+    <!-- 打包类型 -->
     <packaging>pom</packaging>
+    <!-- 项目版本号 -->
     <version>1.0-SNAPSHOT</version>
+    <!-- 子模块列表 -->
     <modules>
         <module>bedrock-common</module>
         <module>bedrock-authority</module>
         <module>bedrock-start</module>
     </modules>
 
-    <!--导入springboot 父工程-->
+    <!-- 导入 Spring Boot 父工程-->
     <parent>
         <artifactId>spring-boot-starter-parent</artifactId>
         <groupId>org.springframework.boot</groupId>
         <version>2.7.18</version>
     </parent>
+
+    <!-- 统一管理属性/版本号 -->
     <properties>
+        <!-- Java 编译版本 -->
         <java.version>1.8</java.version>
+        <!-- MyBatis-Plus 启动器版本 -->
         <mybatis-plus-boot-starter.version>3.4.1</mybatis-plus-boot-starter.version>
+        <!-- MyBatis-Plus 代码生成器版本 -->
         <mybatis-plus-generator.version>3.4.1</mybatis-plus-generator.version>
+        <!-- 阿里 Druid 连接池版本 -->
         <druid-spring-boot-starter.version>1.1.9</druid-spring-boot-starter.version>
+        <!-- SSH 连接库版本 -->
         <jsch.version>0.1.53</jsch.version>
+        <!-- Lombok 简化代码版本 -->
         <lombok.version>1.18.38</lombok.version>
+        <!-- JWT 令牌版本 -->
         <jjwt.version>0.9.1</jjwt.version>
+        <!-- 验证码生成库版本 -->
         <kaptcha.version>0.0.9</kaptcha.version>
+        <!-- Hutool 工具类库版本 -->
         <hutool-all.version>5.3.3</hutool-all.version>
+        <!-- Apache IO 工具版本 -->
         <commons-io.version>[2.6,3.0)</commons-io.version>
+        <!-- Apache 集合工具版本 -->
         <commons-collections4.version>[4.1,5.0)</commons-collections4.version>
+        <!-- Maven 编译配置版本 -->
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- 编译插件版本 -->
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
     </properties>
 
+    <!-- 全局依赖声明 -->
     <dependencies>
-        <!--导入web项目场景启动器 -->
+        <!-- Spring Boot Web 场景启动器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!--热部署 -->
+        <!-- 热部署工具 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
+            <!-- 运行时生效，打包时不包含 -->
             <scope>runtime</scope>
+            <!-- 不会传递依赖 -->
             <optional>true</optional>
         </dependency>
 
-        <!--整合mybatis plus https://baomidou.com/-->
+        <!-- MyBatis-Plus 启动器 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-boot-starter</artifactId>
             <version>${mybatis-plus-boot-starter.version}</version>
         </dependency>
 
-        <!--mp代码生成器-->
+        <!--MyBatis-Plus 代码生成器 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-generator</artifactId>
             <version>${mybatis-plus-generator.version}</version>
         </dependency>
 
-        <!--druid -->
+        <!-- 阿里 Druid 连接池 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-starter</artifactId>
             <version>${druid-spring-boot-starter.version}</version>
         </dependency>
 
-        <!--JDBC依赖 -->
+        <!-- Spring JDBC 支持  -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
 
-        <!--mysql驱动 -->
+        <!-- MySQL 数据库驱动 -->
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
             <version>8.0.33</version>
         </dependency>
 
-        <!--ssh连接 -->
+        <!-- SSH 连接库 -->
         <dependency>
             <groupId>com.jcraft</groupId>
             <artifactId>jsch</artifactId>
             <version>${jsch.version}</version>
         </dependency>
 
-        <!--lombok依赖 -->
+        <!-- lombok依赖 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -101,106 +126,113 @@
             <scope>provided</scope>
         </dependency>
 
-        <!--生成配置元数据 -->
+        <!-- Spring Boot 配置处理器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- springboot security -->
+        <!-- Spring Security -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- redis -->
+        <!-- Redis -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
-        <!-- jwt -->
+        <!-- JJWT -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt</artifactId>
             <version>${jjwt.version}</version>
         </dependency>
 
-        <!-- kaptcha -->
+        <!-- Kaptcha：图形验证码生成工具 -->
         <dependency>
             <groupId>com.github.axet</groupId>
             <artifactId>kaptcha</artifactId>
             <version>${kaptcha.version}</version>
         </dependency>
 
-        <!-- hutool工具类-->
+        <!-- Hutool：国产 Java 工具类库 -->
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
             <version>${hutool-all.version}</version>
         </dependency>
 
-        <!-- 开启参数校验-->
+        <!-- Spring Boot 参数校验 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- apache 开源工具 -->
+        <!-- Apache Commons Lang3 -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
+
+        <!-- Apache Commons IO -->
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>${commons-io.version}</version>
         </dependency>
+
+        <!-- Apache Commons Collections4 -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-collections4</artifactId>
             <version>${commons-collections4.version}</version>
         </dependency>
 
-        <!-- json-->
+        <!-- Fastjson：阿里 JSON 处理库 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>fastjson</artifactId>
             <version>1.2.28</version>
         </dependency>
 
-        <!-- OSS对象存储-->
+        <!-- 阿里云 OSS 对象存储 -->
         <dependency>
             <groupId>com.aliyun.oss</groupId>
             <artifactId>aliyun-sdk-oss</artifactId>
             <version>3.8.0</version>
         </dependency>
 
-        <!-- 引入swagger相关的jar -->
+        <!-- SpringDoc OpenAPI（Swagger 3） -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-ui</artifactId>
             <version>1.7.0</version>
         </dependency>
 
+        <!-- Swagger Bootstrap UI -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>swagger-bootstrap-ui</artifactId>
             <version>1.9.1</version>
         </dependency>
-
     </dependencies>
 
+    <!-- 构建配置 -->
     <build>
-        <!--设置资源过滤-->
+        <!-- 资源文件过滤和包含配置 -->
         <resources>
+            <!-- 将 src/main/java 中的 XML 文件打包到输出目录 -->
             <resource>
                 <directory>src/main/java</directory>
                 <includes>
                     <include>**/*.xml</include>
                 </includes>
             </resource>
+            <!-- 将 src/main/resources 下所有文件打包 -->
             <resource>
                 <directory>src/main/resources</directory>
                 <includes>
@@ -208,8 +240,11 @@
                 </includes>
             </resource>
         </resources>
+
+        <!-- 插件管理 -->
         <pluginManagement>
             <plugins>
+                <!-- Maven 编译插件 -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -221,6 +256,8 @@
                         <encoding>UTF-8</encoding>
                     </configuration>
                 </plugin>
+
+                <!-- Spring Boot Maven 插件：打包成可执行 jar -->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>

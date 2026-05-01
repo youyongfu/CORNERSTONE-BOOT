@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && fc-cache -fv
 
-# 可选：如需中文验证码，安装中文字体
+# 安装中文字体
 RUN apt-get install -y --no-install-recommends fonts-wqy-microhei && rm -rf /var/lib/apt/lists/*
 
 # 设置 JVM 参数：开启 Headless 模式
