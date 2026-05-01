@@ -23,38 +23,38 @@ public class SysMenu extends BaseEntity {
 
     private String id;
 
-    //菜单ID，一级菜单为0
+    // 菜单ID，一级菜单为 0
     private String parentId;
 
-    //菜单名称
+    // 菜单名称
     @NotBlank(message = "菜单名称不能为空")
     private String name;
 
-    //菜单URL
+    // 菜单URL
     private String path;
 
-    //授权(多个用逗号分隔，如：user:list,user:create)
+    // 授权(多个用逗号分隔，如：user:list,user:create)
     @NotBlank(message = "菜单授权码不能为空")
     private String perms;
 
-    //组件
+    // 组件
     private String component;
 
-    //类型     0：目录   1：菜单   2：按钮
+    // 类型     0：目录   1：菜单   2：按钮
     @NotNull(message = "菜单类型不能为空")
     private Integer type;
 
-    //菜单图标
+    // 菜单图标
     private String icon;
 
-    //排序
+    // 排序
     private Integer orderNum;
 
-    //子导航
+    // 子导航
     @TableField(exist = false)    //表示当前属性不是数据库的字段
     private List<SysMenu> children = new ArrayList<>();
 
-    //是否包含子节点
+    // 是否包含子节点
     @TableField(exist = false)    //表示当前属性不是数据库的字段
     private Boolean hasChildren;
 }

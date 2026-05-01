@@ -9,7 +9,6 @@ import org.springframework.security.core.AuthenticationException;
  * @version 1.0
  * @date 2023/2/6
  */
-
 public class ForbiddenException extends AuthenticationException {
 
     public ForbiddenException(String msg) {

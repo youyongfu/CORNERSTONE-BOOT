@@ -13,7 +13,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * 认证失败处理
+ * 认证失败时的入口点
  * @author yyf
  * @version 1.0
  * @date 2023/2/6
@@ -21,16 +21,36 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    /**
+     * 处理认证失败的请求
+     * @param request
+     * @param response
+     * @param authException
+     * @throws IOException
+     * @throws ServletException
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
 
+        // 设置响应内容类型为 JSON，字符编码为 UTF-8
         response.setContentType("application/json;charset=UTF-8");
+
+        // 设置 HTTP 状态码为 401 Unauthorized（未授权）
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+
+        // 获取 Servlet 输出流，用于写入响应数据
         ServletOutputStream outputStream = response.getOutputStream();
 
+        // 构建失败响应对象
         ResultBean result = ResultBean.fail("请先登录");
+
+        // 将 ResultBean 对象转换为 JSON 字符串后转换为字节数组并写入输出流
         outputStream.write(JSONUtil.toJsonStr(result).getBytes("UTF-8"));
+
+        // 刷新输出流，确保数据真正发送到客户端
         outputStream.flush();
+
+        // 关闭输出流，释放资源
         outputStream.close();
     }
 }

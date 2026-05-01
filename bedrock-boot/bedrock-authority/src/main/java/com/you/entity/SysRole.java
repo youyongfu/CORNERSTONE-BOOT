@@ -22,18 +22,18 @@ public class SysRole extends BaseEntity {
 
     private String id;
 
-    //角色名称
+    // 角色名称
     @NotBlank(message = "角色名称不能为空")
     private String name;
 
-    //角色编码
+    // 角色编码
     @NotBlank(message = "角色编码不能为空")
     private String code;
 
-    //备注
+    // 备注
     private String remark;
 
-    //菜单id
+    // 菜单id
     @TableField(exist = false)    //表示当前属性不是数据库的字段
     private List<String> menuIds = new ArrayList<>();
 }

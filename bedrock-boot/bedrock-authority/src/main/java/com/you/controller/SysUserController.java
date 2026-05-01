@@ -16,12 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import java.security.Principal;
 
-/**
- * 用户控制层
- * @author yyf
- * @version 1.0
- * @date 2023/2/3
- */
 @Tag(name = "用户控制层")
 @RestController
 @RequestMapping("/sys/user")
@@ -30,117 +24,73 @@ public class SysUserController extends BaseController{
     @Resource
     private SysUserService sysUserService;
 
-    /**
-     * 获取用户信息
-     * @return
-     */
     @Operation(description = "获取用户信息")
     @GetMapping("/userInfo")
     public ResultBean userInfo(Principal principal){
         return sysUserService.userInfo(principal);
     }
 
-    /**
-     * 修改密码
-     * @return
-     */
     @Operation(description = "修改密码")
     @PostMapping("/updatePassword")
-    public ResultBean updatePassword(@Validated @RequestBody PasswordDto passwordDto,Principal principal){
-        return sysUserService.updatePassword(passwordDto,principal);
+    public ResultBean updatePassword(@Validated @RequestBody PasswordDto passwordDto, Principal principal){
+        return sysUserService.updatePassword(passwordDto, principal);
     }
 
-    /**
-     * 重置密码
-     * @return
-     */
     @Operation(description = "重置密码")
     @PostMapping("/repass")
-    public ResultBean repass(String id){
+    public ResultBean repass(@PathVariable(name = "id") String id){
         return sysUserService.rePass(id);
     }
 
-    /**
-     * 上传头像
-     */
     @Operation(description = "上传头像")
     @PostMapping("/uploadAvatar")
-    @PreAuthorize("hasAuthority('sys:user:upload')")
-    public ResultBean uploadAvatar(MultipartFile file, Principal principal,String type) {
-        return sysUserService.uploadAvatar(file,principal.getName(),type);
+    @PreAuthorize("hasAuthority('sys:user:upload')")    // 上传权限
+    public ResultBean uploadAvatar(MultipartFile file, Principal principal, String type) {
+        return sysUserService.uploadAvatar(file, principal.getName(), type);
     }
 
-    /**
-     * 分页获取用户列表
-     * @return
-     */
     @Operation(description = "分页获取用户列表")
     @GetMapping("/listPage")
-    @PreAuthorize("hasAuthority('sys:user:list')")   //查看权限
+    @PreAuthorize("hasAuthority('sys:user:list')")  // 列表查看权限
     public ResultBean listPage(@Parameter(name ="关键字") @RequestParam String keyword,
                                @Parameter(name ="页数") @RequestParam Integer current,
                                @Parameter(name ="条数") @RequestParam Integer size){
-        return sysUserService.listPage(keyword,current,size);
+        return sysUserService.listPage(keyword, current, size);
     }
 
-    /**
-     * 添加用户
-     * @param sysUser
-     * @return
-     */
     @Operation(description = "添加用户")
     @PostMapping("/save")
-    @PreAuthorize("hasAuthority('sys:user:save')")      //提交权限
+    @PreAuthorize("hasAuthority('sys:user:save')")  // 新增权限
     public ResultBean save(@Validated @RequestBody SysUser sysUser) {
         return sysUserService.saveUser(sysUser);
     }
 
-    /**
-     * 根据id获取用户信息
-     * @param id
-     * @return
-     */
     @Operation(description = "根据id获取用户信息")
     @GetMapping("/info/{id}")
-    @PreAuthorize("hasAuthority('sys:user:list')")
+    @PreAuthorize("hasAuthority('sys:user:list')")  // 列表查看权限
     public ResultBean info(@PathVariable(name = "id") String id) {
         return sysUserService.getInfoById(id);
     }
 
-    /**
-     * 更新用户
-     * @param sysUser
-     * @return
-     */
     @Operation(description = "更新用户")
     @PostMapping("/update")
-    @PreAuthorize("hasAuthority('sys:user:update')")      //更新权限
+    @PreAuthorize("hasAuthority('sys:user:update')")    // 更新权限
     public ResultBean update(@Validated @RequestBody SysUser sysUser) {
         return sysUserService.updateUser(sysUser);
     }
 
-    /**
-     * 根据id删除用户
-     * @param ids
-     * @return
-     */
     @Operation(description = "根据id删除用户")
     @Transactional
     @PostMapping("/delete")
-    @PreAuthorize("hasAuthority('sys:user:delete')")
+    @PreAuthorize("hasAuthority('sys:user:delete')")    // 删除权限
     public ResultBean delete(@Parameter(name ="用户id") @RequestBody String[] ids) {
         return sysUserService.delete(ids);
     }
 
-    /**
-     * 分配角色
-     * @param id
-     * @return
-     */
     @Operation(description = "分配角色")
     @Transactional
     @PostMapping("/role/{id}")
-    @PreAuthorize("hasAuthority('sys:user:role')")
+    @PreAuthorize("hasAuthority('sys:user:role')")  // 分配角色权限
     public ResultBean role(@Parameter(name ="用户id") @PathVariable(name = "id") String id, @Parameter(name ="角色id") @RequestBody String[] roleIds) {
         return sysUserService.role(id,roleIds);
     }

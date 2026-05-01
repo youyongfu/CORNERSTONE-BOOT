@@ -6,7 +6,7 @@ import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 
 /**
- * 密码 dto类
+ * 密码 dto 类
  * @author yyf
  * @version 1.0
  * @date 2023/2/10

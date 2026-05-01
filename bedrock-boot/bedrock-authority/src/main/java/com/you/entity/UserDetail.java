@@ -7,6 +7,7 @@ import org.springframework.util.Assert;
 import java.util.Collection;
 
 /**
+ * 封装用户认证和授权信息。
  * @author yyf
  * @version 1.0
  * @date 2023/2/6

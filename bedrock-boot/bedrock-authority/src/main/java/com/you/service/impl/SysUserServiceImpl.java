@@ -20,7 +20,6 @@ import com.you.service.AuthorityService;
 import com.you.service.SysUploadFileService;
 import com.you.service.SysUserService;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,15 +39,15 @@ import java.util.stream.Collectors;
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> implements SysUserService {
 
     @Resource
+    private SysUploadFileService uploadFileService;
+    @Resource
+    private PasswordEncoder passwordEncoder;
+    @Resource
     private SysUserMapper sysUserMapper;
     @Resource
     private SysRoleMapper sysRoleMapper;
     @Resource
     private AuthorityService authorityService;
-    @Resource
-    private SysUploadFileService uploadFileService;
-    @Resource
-    private PasswordEncoder passwordEncoder;
 
     /**
      * 根据用户名获取用户信息
@@ -66,21 +65,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     public ResultBean userInfo(Principal principal) {
+
+        // 根据用户名查询用户
         SysUser sysUser = getByUsername(principal.getName());
 
-        //获取头像信息
+        // 获取头像信息
         String url = "";
         if(StringUtils.isNotBlank(sysUser.getUploadFileId())){
+            // 查询上传文件记录
             SysUploadFile sysUploadFile = uploadFileService.getById(sysUser.getUploadFileId());
             if(sysUploadFile != null){
+                // 获取文件访问路径
                 url = sysUploadFile.getUrl();
             }
         }
 
         return ResultBean.success(MapUtil.builder().put("id",sysUser.getId()).put("username",sysUser.getUsername()).put("avatar",url).build());
     }
-
-
 
     /**
      * 修改密码
@@ -90,14 +91,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     public ResultBean updatePassword(PasswordDto passwordDto, Principal principal) {
-        //比对旧密码
+        // 验证旧密码是否正确
         SysUser sysUser = getByUsername(principal.getName());
         boolean matches = passwordEncoder.matches(passwordDto.getCurrentPass(),sysUser.getPassword());
         if(!matches){
             return ResultBean.fail("旧密码不正确");
         }
 
-        //更新密码
+        // 加密新密码并更新
         sysUser.setPassword(passwordEncoder.encode(passwordDto.getPassword()));
         sysUser.setUpdatedTime(new Date());
         updateById(sysUser);
@@ -112,6 +113,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public ResultBean rePass(String userId) {
         SysUser sysUser = getById(userId);
+        // 设置为默认密码
         sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
         sysUser.setUpdatedTime(new Date());
         updateById(sysUser);
@@ -125,12 +127,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      * @return
      */
     @Override
-    public ResultBean uploadAvatar(MultipartFile file, String name,String type) {
+    public ResultBean uploadAvatar(MultipartFile file, String name, String type) {
 
-        //上传图片
+        // 上传图片到服务器或OSS
         SysUploadFile sysUploadFile = uploadFileService.uploadFile(file,type,true);
 
-        //保存上传文件id
+        // 保存上传文件id到用户表
         SysUser sysUser = getByUsername(name);
         sysUser.setUploadFileId(sysUploadFile.getId());
         updateById(sysUser);
@@ -146,21 +148,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     public ResultBean listPage(String keyword, Integer current, Integer size) {
-        //条件构造器
+        // 创建条件构造器
         QueryWrapper queryWrapper = new QueryWrapper();
+        // // 按创建时间升序
         queryWrapper.orderByAsc("created_time");
 
         //添加条件
         JSONObject jsonObject = JSONObject.parseObject(keyword);
         if(jsonObject.size() > 0){
             String name = jsonObject.getString("name");
+            // 模糊查询用户名
             queryWrapper.like(StrUtil.isNotBlank(name), "username", name);
         }
 
-        //分页插件
+        // 创建分页对象
         Page<SysUser> page= new Page(current,size);
 
-        //分页获取数据
+        // 执行分页查询
         Page<SysUser> pageData = sysUserMapper.selectPage(page, queryWrapper);
 
         return ResultBean.success(pageData);
@@ -173,15 +177,22 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     public ResultBean saveUser(SysUser sysUser) {
-        //判断用户名是否已存在
+        // 检查用户名是否已存在
         SysUser oldUser = getByUsername(sysUser.getUsername());
         if(oldUser != null){
             return ResultBean.fail("用户名已存在，无法新增！");
         }
+        // 生成用户ID
         String userId = UUID.randomUUID().toString().replaceAll("-","");
         sysUser.setId(userId);
+
+        // 设置创建时间
         sysUser.setCreatedTime(new Date());
+
+        // 设置初始密码
         sysUser.setPassword(passwordEncoder.encode(UserConstant.DEFULT_PASSWORD));
+
+        // 保存用户
         save(sysUser);
         return ResultBean.success(sysUser);
     }
@@ -194,9 +205,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public ResultBean getInfoById(String id) {
 
+        // 查询用户基本信息
         SysUser sysUser = getById(id);
 
-        //获取该用户的角色信息
+        // 获取该用户的角色信息
         List<SysRole> sysRoleList = sysRoleMapper.getRoleInfoByUserId(id);
         if(CollectionUtils.isNotEmpty(sysRoleList)){
             List<String> roleds = sysRoleList.stream().map(m -> m.getId()).collect(Collectors.toList());
@@ -213,8 +225,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      */
     @Override
     public ResultBean updateUser(SysUser sysUser) {
-        //更新操作
+        // 设置更新时间
         sysUser.setUpdatedTime(new Date());
+
+        // 更新用户
         updateById(sysUser);
 
         return ResultBean.success(sysUser);
@@ -228,11 +242,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public ResultBean delete(String[] ids) {
 
-        //删除角色
+        // 删除用户基本信息
         List<String> idList = Arrays.asList(ids);
         removeByIds(idList);
 
-        //删除用户角色关系
+        // 删除用户角色关系
         sysUserMapper.deleteUserRoleByUserId(idList);
 
         return ResultBean.success();
@@ -247,7 +261,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public ResultBean role(String id, String[] roleIds) {
 
-        //组装前端勾选的用户角色信息
+        // 组装前端勾选的用户角色信息
         List<SysUserRole> userRoleList = new ArrayList<>();
         Arrays.stream(roleIds).forEach(roleId -> {
             SysUserRole userRole = new SysUserRole();
@@ -256,10 +270,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             userRoleList.add(userRole);
         });
 
-        //删除原来的用户角色关系
+        // 删除原来的用户角色关系
         sysUserMapper.deleteUserRoleByUserId(Arrays.asList(id));
 
-        //保存现在的用户角色关系
+        // 保存现在的用户角色关系
         if(CollectionUtils.isNotEmpty(userRoleList)){
             sysUserMapper.batcSaveUserRole(userRoleList);
         }

@@ -25,13 +25,13 @@ import java.util.stream.Collectors;
 public class AuthorityServiceImpl implements AuthorityService {
 
     @Resource
-    private SysRoleMapper sysRoleMapper;
-    @Resource
     private SysUserMapper sysUserMapper;
     @Resource
-    private SysMenuMapper sysMenuMapper;
-    @Resource
     private RedisUtils redisUtils;
+    @Resource
+    private SysRoleMapper sysRoleMapper;
+    @Resource
+    private SysMenuMapper sysMenuMapper;
 
     /**
      * 获取用户权限信息
@@ -43,31 +43,34 @@ public class AuthorityServiceImpl implements AuthorityService {
 
         String authority = "";
 
+        // 查询用户基本信息
         SysUser sysUser = sysUserMapper.selectById(userId);
 
+        // 优先从 Redis 缓存中获取权限信息
         if (redisUtils.hasKey("GrantedAuthority:" + sysUser.getUsername())) {
-            //从redis获取权限信息
             authority = (String) redisUtils.get("GrantedAuthority:" + sysUser.getUsername());
         } else {
-            //获取该用户的角色信息
+
+            // 获取该用户的角色信息
             List<SysRole> sysRoleList = sysRoleMapper.getRoleInfoByUserId(userId);
 
-            //获取角色编码
+            // 处理角色编码
             if(CollectionUtils.isNotEmpty(sysRoleList)){
+                // 角色编码需要添加 "ROLE_" 前缀（Spring Security 要求）
                 String roleCode = sysRoleList.stream().map(r -> "ROLE_" + r.getCode()).collect(Collectors.joining(","));
                 authority = roleCode.concat(",");
             }
 
-            //获取该用户的菜单权限信息
+            // 获取该用户的菜单权限信息
             List<SysMenu> sysMenuList = sysMenuMapper.getMenuByUserId(userId);
 
-            //获取菜单授权码
+            // 处理菜单权限编码
             if(CollectionUtils.isNotEmpty(sysMenuList)){
                 String menuPerms  = sysMenuList.stream().map(m -> m.getPerms()).collect(Collectors.joining(","));
-                authority = authority.concat(menuPerms );
+                authority = authority.concat(menuPerms);
             }
 
-            //缓存权限信息到redis
+            // 缓存权限信息到 redis
             redisUtils.set("GrantedAuthority:" + sysUser.getUsername(), authority, 60 * 60);
         }
 
@@ -75,7 +78,7 @@ public class AuthorityServiceImpl implements AuthorityService {
     }
 
     /**
-     * 删除用户权限信息
+     * 清除指定用户的权限缓存
      * @param username
      */
     @Override
@@ -83,17 +86,24 @@ public class AuthorityServiceImpl implements AuthorityService {
         redisUtils.del("GrantedAuthority:" + username);
     }
 
+    /**
+     * 根据角色ID清除所有拥有该角色的用户的权限缓存
+     * @param roleId
+     */
     @Override
     public void clearUserAuthorityInfoByRoleId(String roleId) {
         List<SysUser> userInfoList = sysUserMapper.getUserInfoByRoleId(roleId);
         userInfoList.forEach(u -> clearUserAuthorityInfo(u.getUsername()));
     }
 
+    /**
+     * 根据菜单ID清除所有拥有该菜单权限的用户的权限缓存
+     * @param menuId
+     */
     @Override
     public void clearUserAuthorityInfoByMenuId(String menuId) {
         List<SysUser> userInfoList = sysUserMapper.getUserInfoByMenuId(menuId);
         userInfoList.forEach(u -> clearUserAuthorityInfo(u.getUsername()));
     }
-
 
 }

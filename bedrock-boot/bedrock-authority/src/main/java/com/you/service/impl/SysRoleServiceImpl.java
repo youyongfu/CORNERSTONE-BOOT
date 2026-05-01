@@ -30,11 +30,11 @@ import java.util.stream.Collectors;
 public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> implements SysRoleService {
 
     @Resource
-    private AuthorityService authorityService;
-    @Resource
     private SysRoleMapper sysRoleMapper;
     @Resource
     private SysMenuMapper sysMenuMapper;
+    @Resource
+    private AuthorityService authorityService;
 
     /**
      * 分页获取角色列表
@@ -45,21 +45,23 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     @Override
     public ResultBean listPage(String keyword, Integer current, Integer size) {
 
-        //条件构造器
+        // 创建条件构造器
         QueryWrapper queryWrapper = new QueryWrapper();
+        // 按创建时间升序排列
         queryWrapper.orderByAsc("created_time");
 
-        //添加条件
+        // 解析查询条件
         JSONObject jsonObject = JSONObject.parseObject(keyword);
         if(jsonObject.size() > 0){
             String name = jsonObject.getString("name");
+            // 添加名称模糊查询条件
             queryWrapper.like(StrUtil.isNotBlank(name), "name", name);
         }
 
-        //分页插件
+        // 创建分页对象
         Page<SysRole> page= new Page(current,size);
 
-        //分页获取数据
+        // 执行分页查询
         Page<SysRole> pageData = sysRoleMapper.selectPage(page, queryWrapper);
 
         return ResultBean.success(pageData);
@@ -72,10 +74,16 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
      */
     @Override
     public ResultBean saveRole(SysRole sysRole) {
+        // 生成唯一ID
         String roleId = UUID.randomUUID().toString().replaceAll("-","");
         sysRole.setId(roleId);
+
+        // 设置创建时间
         sysRole.setCreatedTime(new Date());
+
+        // 保存角色
         save(sysRole);
+
         return ResultBean.success(sysRole);
     }
 
@@ -87,12 +95,16 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     @Override
     public ResultBean getInfoById(String id) {
 
+        // 查询角色基本信息
         SysRole sysRole = getById(id);
 
-        //获取角色的菜单信息
+        // 查询该角色拥有的菜单权限
         List<SysMenu> sysMenuList = sysMenuMapper.getMenuByRoleId(id);
         if(CollectionUtils.isNotEmpty(sysMenuList)){
+            // 提取菜单ID列表
             List<String> menuIds = sysMenuList.stream().map(m -> m.getId()).collect(Collectors.toList());
+
+            // 设置到角色对象中
             sysRole.setMenuIds(menuIds);
         }
 
@@ -106,8 +118,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
      */
     @Override
     public ResultBean updateRole(SysRole sysRole) {
-        //更新操作
+        // 设置更新时间
         sysRole.setUpdatedTime(new Date());
+
+        // 更新角色
         updateById(sysRole);
 
         // 清除所有与该角色相关的权限缓存
@@ -130,13 +144,13 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             authorityService.clearUserAuthorityInfoByRoleId(id);
         });
 
-        //删除角色
+        // 删除角色
         removeByIds(idList);
 
-        //删除角色菜单关系
+        // 删除角色菜单关系
         sysRoleMapper.deleteRoleMenuByRoleId(idList);
 
-        //删除角色用户关系
+        // 删除角色用户关系
         sysRoleMapper.deleteUserRoleByRoleId(idList);
 
         return ResultBean.success();
@@ -151,7 +165,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     @Override
     public ResultBean perm(String id, String[] menuIds) {
 
-        //组装前端勾选的角色权限信息
+        // 组装前端勾选的角色权限信息
         List<SysRoleMenu> roleMenuList = new ArrayList<>();
         Arrays.stream(menuIds).forEach(menuId -> {
             SysRoleMenu sysRoleMenu = new SysRoleMenu();
@@ -160,10 +174,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             roleMenuList.add(sysRoleMenu);
         });
 
-        //删除原来的角色权限关系
+        // 删除原来的角色权限关系
         sysRoleMapper.deleteRoleMenuByRoleId(Arrays.asList(id));
 
-        //保存现在的角色权限关系
+        // 保存现在的角色权限关系
         if(CollectionUtils.isNotEmpty(roleMenuList)){
             sysRoleMapper.batchSaveRoleMenu(roleMenuList);
         }
@@ -173,7 +187,5 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
         return ResultBean.success(menuIds);
     }
-
-
 
 }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 菜单 dto 类
  * @author yyf
  * @version 1.0
  * @date 2023/2/13
@@ -14,25 +15,25 @@ import java.util.List;
 @Data
 public class SysMenuDto implements Serializable {
 
-    //ID
+    // ID
     private String id;
 
-    //导航名
+    // 导航名
     private String name;
 
-    //导航图标
+    // 导航图标
     private String icon;
 
-    //跳转路径
+    // 跳转路径
     private String path;
 
-    //授权
+    // 授权
     private String perms;
 
-    //组件
+    // 组件
     private String component;
 
-    //子导航
+    // 子导航
     private List<SysMenuDto> children = new ArrayList<>();
 
 }

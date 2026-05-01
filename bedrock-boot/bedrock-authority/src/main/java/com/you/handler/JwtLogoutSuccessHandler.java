@@ -27,22 +27,41 @@ public class JwtLogoutSuccessHandler implements LogoutSuccessHandler {
     @Resource
     private JwtUtils jwtUtils;
 
+    /**
+     * 登出成功时的处理逻辑
+     * @param request
+     * @param response
+     * @param authentication
+     * @throws IOException
+     * @throws ServletException
+     */
     @Override
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
 
+        // 清理 Spring Security 上下文
         if (authentication != null) {
-            //退出操作
             new SecurityContextLogoutHandler().logout(request, response, authentication);
         }
+
+        // 设置响应内容类型为 JSON，字符编码为 UTF-8
         response.setContentType("application/json;charset=UTF-8");
+
+        // 获取 Servlet 输出流，用于写入响应数据
         ServletOutputStream outputStream = response.getOutputStream();
 
-        //将Jwt设为空
+        // 清除客户端 JWT token
         response.setHeader(jwtUtils.getHeader(), "");
 
+        // 构建响应对象
         ResultBean result = ResultBean.success("");
+
+        // 将 ResultBean 对象转换为 JSON 字符串后转换为字节数组并写入输出流
         outputStream.write(JSONUtil.toJsonStr(result).getBytes("UTF-8"));
+
+        // 刷新输出流，确保数据真正发送到客户端
         outputStream.flush();
+
+        // 关闭输出流，释放资源
         outputStream.close();
     }
 }

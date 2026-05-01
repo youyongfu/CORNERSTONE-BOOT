@@ -33,30 +33,32 @@ import java.util.UUID;
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> implements SysMenuService {
 
     @Resource
+    private SysUserService sysUserService;
+    @Resource
     private AuthorityService authorityService;
     @Resource
     private SysMenuMapper sysMenuMapper;
-    @Resource
-    private SysUserService sysUserService;
 
     /**
-     * 获取当前用户导航和权限信息
+     * 获取当前用户的导航菜单和权限信息
      * @param principal
      * @return
      */
     @Override
     public ResultBean nav(Principal principal) {
-        //获取用户信息
+        // 根据用户名获取用户信息
         SysUser sysUser = sysUserService.getByUsername(principal.getName());
 
-        //获取权限信息
+        // 获取用户的权限信息（角色 + 菜单权限）
         String authorityInfo = authorityService.getUserAuthorityInfo(sysUser.getId());
+
+        // 将权限字符串转换为数组（用逗号分隔）
         String[] authorityInfoArray = StringUtils.tokenizeToStringArray(authorityInfo, ",");
 
-        //获取导航信息
+        // 获取用户的菜单列表
         List<SysMenu> sysMenuList = sysMenuMapper.getMenuByUserId(sysUser.getId());
 
-        //转成树形结构
+        // 将菜单列表转换为树形结构（层级关系）
         List<SysMenu> menuTree= buildMenuTree(sysMenuList);
 
         return ResultBean.success(MapUtil.builder().put("menuList",convert(menuTree)).put("permList", authorityInfoArray).map());
@@ -71,16 +73,20 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     @Override
     public ResultBean listPage(Integer current, Integer size) {
 
-        //获取一级菜单列表
+        // 构建查询条件：parent_id = 0（一级菜单）
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("parent_id",0L);
         queryWrapper.orderByAsc("order_num");
+
+        // 执行分页查询
         Page<SysMenu> page= new Page(current,size);
         Page<SysMenu> pageData = sysMenuMapper.selectPage(page, queryWrapper);
 
-        //判断是否存在子菜单
+        // 遍历每个一级菜单，判断是否有子菜单
         pageData.getRecords().forEach(sysMenu -> {
+            // 判断是否存在子菜单
             Boolean hasChildren = hasChildren(sysMenu.getId());
+            // 设置是否有子菜单的标志
             sysMenu.setHasChildren(hasChildren);
         });
 
@@ -88,35 +94,38 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     }
 
     /**
-     * 获取子菜单列表
+     * 获取指定菜单的子菜单列表
      * @param id
      * @return
      */
     @Override
     public ResultBean getChildrenList(String id) {
 
-        //获取子菜单
+        // 构建查询条件：parent_id = 传入的id
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("parent_id",id);
         queryWrapper.orderByAsc("order_num");
         List<SysMenu> list = sysMenuMapper.selectList(queryWrapper);
 
-        //判断是否存在子菜单
+        // 判断每个子菜单是否还有下级菜单
         list.forEach(sysMenu -> {
+            // 判断是否存在子菜单
             Boolean hasChildren = hasChildren(sysMenu.getId());
+            // 设置是否有子菜单的标志
             sysMenu.setHasChildren(hasChildren);
         });
         return ResultBean.success(list);
     }
 
     /**
-     * 获取菜单列表
+     * 获取完整的菜单树（所有菜单）
      * @return
      */
     @Override
     public List<SysMenu> treeList() {
+        // 获取所有菜单
         List<SysMenu> allList = list();
-        //根节点
+        // 找出所有根节点（parent_id = "0"）
         List<SysMenu> root = new ArrayList<SysMenu>();
         for (SysMenu nav : allList) {
             if (nav.getParentId().equals("0")){     //父节点是0的，为根节点。
@@ -124,23 +133,23 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
             }
         }
 
-        //为根菜单设置子菜单，getClild是递归调用的
+        // 为每个根节点设置子菜单（递归调用）
         for (SysMenu nav : root) {
             List<SysMenu> childList = getChild(nav.getId(), allList);
-            nav.setChildren(childList);//给根节点设置子节点
+            nav.setChildren(childList);
         }
 
         return  root;
     }
 
     /**
-     * 获取子节点
+     * 递归获取子节点
      * @param id 父节点id
      * @param allList 所有列表
      * @return 每个根节点下，所有子菜单列表
      */
     public List<SysMenu> getChild(String id,List<SysMenu> allList){
-        //子菜单
+        // 找出所有直接子节点
         List<SysMenu> childList = new ArrayList<SysMenu>();
         for (SysMenu nav : allList) {
             // 遍历所有节点，将所有菜单的父id与传过来的根节点的id比较
@@ -148,14 +157,17 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
                 childList.add(nav);
             }
         }
-        //递归
+
+        // 递归为每个子节点查找其子节点
         for (SysMenu nav : childList) {
             nav.setChildren(getChild(nav.getId(), allList));
         }
-        //如果节点下没有子节点，返回一个空List（递归退出）
+
+        // 如果没有子节点，返回空列表（递归终止条件）
         if (childList.size() == 0 ){
             return new ArrayList<SysMenu>();
         }
+
         return childList;
     }
 
@@ -166,14 +178,21 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     public ResultBean saveMenu(SysMenu sysMenu) {
+        // 生成唯一ID
         String menuId = UUID.randomUUID().toString().replaceAll("-","");
         sysMenu.setId(menuId);
-        //未选择上级菜单，则默认为添加目录
+
+        // 未选择上级菜单，则默认为根菜单（parent_id = "0"）
         if(StringUtil.isNullOrEmpty(sysMenu.getParentId())){
             sysMenu.setParentId("0");
         }
+
+        // 设置创建时间
         sysMenu.setCreatedTime(new Date());
+
+        // 保存菜单
         save(sysMenu);
+
         return ResultBean.success(sysMenu);
     }
 
@@ -184,12 +203,15 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     public ResultBean updateMenu(SysMenu sysMenu) {
-        //更新操作
+        // 设置更新时间
         sysMenu.setUpdatedTime(new Date());
-        //未选择上级菜单，则默认为添加目录
+
+        // 未选择上级菜单，则默认为根菜单（parent_id = "0"）
         if(StringUtil.isNullOrEmpty(sysMenu.getParentId())){
             sysMenu.setParentId("0");
         }
+
+        // 更新菜单
         updateById(sysMenu);
 
         // 清除所有与该菜单相关的权限缓存
@@ -205,7 +227,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
      */
     @Override
     public ResultBean delete(String id) {
-        //判断该菜单是否存在子菜单，存在无法删除
+        // 检查是否存在子菜单
         int count = count(new QueryWrapper<SysMenu>().eq("parent_id", id));
         if (count > 0) {
             return ResultBean.fail("请先删除子菜单");
@@ -214,10 +236,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
         // 清除所有与该菜单相关的权限缓存
         authorityService.clearUserAuthorityInfoByMenuId(id);
 
-        //删除菜单
+        // 删除菜单
         removeById(id);
 
-        //删除角色菜单关系
+        // 删除角色菜单关系
         sysMenuMapper.deleteRoleMenuByMenuId(id);
 
         return ResultBean.success();
@@ -242,12 +264,12 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     private List<SysMenu> buildMenuTree(List<SysMenu> sysMenuList){
         List<SysMenu> menuTree = new ArrayList<>();
         sysMenuList.forEach(sysMenu -> {
-            //获取最外层父节点
+            // 找出所有根节点
             if(sysMenu.getParentId().equals("0")){
                 menuTree.add(sysMenu);
             }
 
-            //依次获取子节点
+            // 为每个节点设置子节点
             sysMenuList.forEach(sysMenuChild -> {
                 if(sysMenu.getId().equals(sysMenuChild.getParentId())){
                     sysMenu.getChildren().add(sysMenuChild);
@@ -258,7 +280,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     }
 
     /**
-     * 实体转DTO
+     * 实体转 DTO
      * @param menuTree
      * @return
      */
@@ -273,8 +295,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
             dto.setPerms(m.getPerms());
             dto.setComponent(m.getComponent());
 
+            // 递归处理子节点
             if (m.getChildren().size() > 0) {
-                // 子节点调用当前方法进行再次转换
                 dto.setChildren(convert(m.getChildren()));
             }
             menuDtos.add(dto);

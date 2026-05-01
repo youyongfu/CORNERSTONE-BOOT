@@ -8,9 +8,7 @@ package com.you.constant;
  */
 public class UserConstant {
 
-    public final static Integer STATUS_ON = 1;         //用户状态-正常
-    public final static Integer STATUS_OFF = 0;         //用户状态-禁用
-
-    public final static String DEFULT_PASSWORD = "888888";         //初始密码
+    // 初始密码
+    public final static String DEFULT_PASSWORD = "888888";
 
 }
