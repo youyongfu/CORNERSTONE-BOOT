@@ -18,34 +18,34 @@ spring:
   datasource:
     # Druid 连接池
     druid:
-        driver-class-name: com.mysql.jdbc.Driver                                                # 驱动类名
-        url: jdbc:mysql://127.0.0.1:3307/cornerstone_store?characterEncoding=UTF-8              # 数据库连接 URL
-        username: root                                                                          # 数据库用户名
-        password: 123456                                                                        # 数据库密码
+      driver-class-name: com.mysql.jdbc.Driver                                                # 驱动类名
+      url: jdbc:mysql://127.0.0.1:3307/cornerstone_store?characterEncoding=UTF-8              # 数据库连接 URL
+      username: ENC(AxmQoGT+VhrATdbjlYtEB83NE+sayUEf)                                         # 数据库用户名
+      password: ENC(umeaRxqAPKTAxZhJlGf3iZSE4ix9N0QzjsxwAxLpMoM=)                             # 数据库密码
 
-        initial-size: 5                                                                         # 初始化连接数（应用启动时创建的连接数）
-        min-idle: 10                                                                            # 最小空闲连接数（连接池保持的最小空闲连接）
-        max-active: 20                                                                          # 最大活跃连接数（连接池最多能创建的连接数）
-        max-wait: 60000                                                                         # 获取连接时的最大等待时间（毫秒）
-        time-between-eviction-runs-millis: 60000                                                # 检查空闲连接的间隔时间（毫秒）
-        min-evictable-idle-time-millis: 300000                                                  # 连接在池中的最小生存时间（毫秒）
-        validation-query: SELECT 1                                                              # 检测连接是否有效的 SQL
-        validation-query-timeout: 10                                                            # 验证查询的超时时间（秒）
-        test-on-borrow: true                                                                    # 申请连接时是否执行验证查询
-        test-on-return: false                                                                   # 归还连接时是否执行验证查询
-        test-while-idle: true                                                                   # 空闲时是否执行验证查询
-        pool-prepared-statements: false                                                         # 是否启用 PSCache（PreparedStatement 缓存）
-        max-pool-prepared-statement-per-connection-size: 20                                     # 每个连接上 PSCache 的大小
-        filters: stat                                                                           # 配置监控统计拦截的 filters
+      initial-size: 5                                                                         # 初始化连接数（应用启动时创建的连接数）
+      min-idle: 10                                                                            # 最小空闲连接数（连接池保持的最小空闲连接）
+      max-active: 20                                                                          # 最大活跃连接数（连接池最多能创建的连接数）
+      max-wait: 60000                                                                         # 获取连接时的最大等待时间（毫秒）
+      time-between-eviction-runs-millis: 60000                                                # 检查空闲连接的间隔时间（毫秒）
+      min-evictable-idle-time-millis: 300000                                                  # 连接在池中的最小生存时间（毫秒）
+      validation-query: SELECT 1                                                              # 检测连接是否有效的 SQL
+      validation-query-timeout: 10                                                            # 验证查询的超时时间（秒）
+      test-on-borrow: true                                                                    # 申请连接时是否执行验证查询
+      test-on-return: false                                                                   # 归还连接时是否执行验证查询
+      test-while-idle: true                                                                   # 空闲时是否执行验证查询
+      pool-prepared-statements: false                                                         # 是否启用 PSCache（PreparedStatement 缓存）
+      max-pool-prepared-statement-per-connection-size: 20                                     # 每个连接上 PSCache 的大小
+      filters: stat                                                                           # 配置监控统计拦截的 filters
 
-        tomcat:                                                                                 # Tomcat 数据源额外配置
-          connection-properties: useSSL=false;serverTimezone=UTC;characterEncoding=utf8         # 连接属性（SSL、时区、编码）
+      tomcat:                                                                                 # Tomcat 数据源额外配置
+        connection-properties: useSSL=false;serverTimezone=UTC;characterEncoding=utf8         # 连接属性（SSL、时区、编码）
 
   # Redis 配置
   redis:
     host: 127.0.0.1                                                                             # Redis 服务器地址（本地）
     port: 6379                                                                                  # Redis 端口
-    password: 123456                                                                            # Redis 密码（无密码则留空）
+    password: ENC(BVfct5CV0lfi5mHPjniZYan/XLoxfnx2N2qPnRHSuMU=)                                 # Redis 密码（无密码则留空）
     # Jedis 连接池配置
     jedis:
       pool:
@@ -65,15 +65,15 @@ mybatis-plus:
 
 # JWT 配置
 jwt:
-    header: Authorization                                                                       # Token 存放的请求头名称
-    expire: 604800                                                                              # Token 过期时间（秒）
-    secret: ji8n3439n439n43ld9ne9343fdfer49h                                                    # JWT 签名密钥
+  header: Authorization                                                                       # Token 存放的请求头名称
+  expire: 604800                                                                              # Token 过期时间（秒）
+  secret: ENC(EFToPOa16mB4J7EQl3PElmbWb46k2rDPNeu9duKM9ju1gSLEDRMM63/dsw5XGgj3wXA0F9EF2Tg=)   # JWT 签名密钥
 
 # SSH 隧道配置
 ssh:
-  user: ubuntu                                                                                  # SSH 服务器登录用户名
-  password: yyfsr1020.                                                                          # SSH 服务器登录密码
-  host: 129.204.44.193                                                                          # SSH 服务器公网 IP
+  user: ENC(5PyOaqrGWnZpptrRPn29Drp3oGHUJ3nT)                                                   # SSH 服务器登录用户名
+  password: ENC(+iEcENf/2RHJPVWEV3qmAzBv4zHEfaU6krvppw+4sg4=)                                   # SSH 服务器登录密码
+  host: ENC(MryQrS9L31T/XU7uBVqPdFBZ8akogK8+7hKtZWabUo0=)                                       # SSH 服务器公网 IP
   port: 22                                                                                      # SSH 端口（默认 22）
   remote_host: localhost                                                                        # 要访问的目标数据库主机
   mysql_remote_port: 3306                                                                       # 远程 MySQL 端口
@@ -86,8 +86,8 @@ oss:
   host: http://oss-cn-beijing.aliyuncs.com                                                      # OSS 访问域名
   bucketName: bderock                                                                           # 存储桶名称
   endpoint: oss-cn-beijing.aliyuncs.com                                                         # OSS 服务端点
-  accessKeyId: LTAI5tQWtZmBFE45o5v4D1My                                                         # 访问密钥 ID
-  accessKeySecret: kRgNXQHDWBZy9YKiclPNLv5ZCGIapN                                               # 访问密钥 Secret
+  accessKeyId:                                                                                  # 访问密钥 ID
+  accessKeySecret:                                                                              # 访问密钥 Secret
 
 # Swagger API 文档配置
 swagger:
@@ -100,4 +100,4 @@ swagger:
 
 # 业务配置
 user:
-  defaultPassword: 888888                                                                       # 新用户创建时的初始密码
+  defaultPassword: ENC(dQ5My5vK6+P+ttQCsO2BNndgA5QDlBz/)                                        # 新用户创建时的初始密码

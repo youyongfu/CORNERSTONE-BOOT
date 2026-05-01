@@ -15,7 +15,7 @@ public class GenerateEncryptedPassword {
         SimpleStringPBEConfig config = new SimpleStringPBEConfig();
         config.setPassword(jasyptPassword);                              // 加密密钥
         config.setAlgorithm("PBEWithMD5AndTripleDES");
-        config.setKeyObtentionIterations("1000");
+        config.setKeyObtentionIterations("10000");
         config.setPoolSize("2");
         config.setProviderName(null);
         config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
