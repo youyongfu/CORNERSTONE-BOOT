@@ -11,11 +11,13 @@ import com.you.common.ResultBean;
 import com.you.config.UserConfig;
 import com.you.constant.UserConstant;
 import com.you.dto.PasswordDto;
-import com.you.entity.*;
+import com.you.entity.SysRole;
+import com.you.entity.SysUploadFile;
+import com.you.entity.SysUser;
+import com.you.entity.SysUserRole;
 import com.you.mapper.SysRoleMapper;
 import com.you.mapper.SysUserMapper;
 import com.you.service.AuthorityService;
-import com.you.service.SysDictService;
 import com.you.service.SysUploadFileService;
 import com.you.service.SysUserService;
 import org.apache.commons.collections4.CollectionUtils;
@@ -47,8 +49,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private SysRoleMapper sysRoleMapper;
     @Resource
     private AuthorityService authorityService;
-    @Resource
-    private SysDictService sysDictService;
     @Resource
     private UserConfig userConfig;
 
@@ -293,16 +293,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
      * @return
      */
     private String getDefaultPassword() {
-        // 优先从数据字典获取
-        String dictPassword = "";
-        SysDict sysDict = sysDictService.getSysDictByCodeAndChildName(UserConstant.DEFAULT_PASSWORD_CODE, UserConstant.DEFAULT_PASSWORD_NAME);
-        if (sysDict != null) {
-            dictPassword = sysDict.getValue();
-        }
-        if (StringUtils.isNotBlank(dictPassword)) {
-            return dictPassword;
-        }
-
         // 从配置文件获取
         String configPassword = userConfig.getDefaultPassword();
         if (StringUtils.isNotBlank(configPassword)) {

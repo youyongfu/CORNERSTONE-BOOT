@@ -22,16 +22,4 @@ public class OssConstant {
 
     public static final String UNIT_G = "G";
 
-    public static final String ORGANIZATION_TYPE = "organization";
-
-    public static final String DEVILNUT_TYPE = "devilnut";
-
-    public static final String ISLANDS_TYPE = "islands";
-
-    public static final String SHIPPING_TYPE = "shipping";
-
-    public static final String WEAPON_TYPE = "weapon";
-
-    public static final String FIGURE_TYPE = "figure";
-
 }
